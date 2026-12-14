@@ -9,8 +9,8 @@ cv.width=1280;cv.height=800;
 const params=new URLSearchParams(location.search);
 let shot=params.has('shot')?Math.max(0,Math.min(3,parseInt(params.get('shot'),10)||0)):0;
 
-const KPOS=[[208,712],[97,512],[373,512],[511,512],[649,512],[787,512]];
-const FPOS=[[742,700],[511,600],[511,688],[787,596],[373,686],[92,690]];
+const KPOS=[[205,612],[97,482],[400,594],[97,594],[787,482],[395,482]];
+const FPOS=[[742,594],[455,544],[511,594],[680,482],[649,594],[812,540]];
 let st;
 function reset(){
   st={selected:null,turn:7,purse:72,banked:72,routed:9,hives:2,clock:2,queen:true,over:false,
@@ -55,9 +55,9 @@ cv.addEventListener('click',e=>{
       else say(`${KEEPERS[st.selected].name} hits ${FOES[i].name} for ${dmg} — ${st.fhp[i]} HP left.`);
       beep(440);render();return;}}
   // move selected keeper to a tile
-  if(x>28&&x<856&&y>428&&y<704){if(st.selected==null)st.selected=0;
-    const col=Math.floor((x-28)/138),row=Math.floor((y-428)/92);
-    st.kpos[st.selected]=[28+col*138+69,428+row*92+84];shot=0;
+  if(x>28&&x<856&&y>424&&y<610){if(st.selected==null)st.selected=0;
+    const col=Math.floor((x-28)/138),row=Math.floor((y-424)/62);
+    st.kpos[st.selected]=[28+col*138+69,424+row*62+56];shot=0;
     say(`${KEEPERS[st.selected].name} moves — tile ${col+1},${row+1}. Bruno clock: ${st.clock} turns.`);render();}});
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();

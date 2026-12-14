@@ -93,59 +93,129 @@ function speech(c,x,y,w,s1,s2){
   txt(c,s1,x+w/2,y+28,19,'#40260e','center');
   txt(c,s2,x+w/2,y+53,19,'#40260e','center');}
 
+// Action HUD strip under the grid: selected keeper, three priced buttons,
+// turn order + two named log lines. All text >=14px, nothing overlaps.
+function hud(c,bank,quote,log1,log2){
+  panel(c,18,618,1244,96,'#3d2c14','#f6b73c',3);
+  // selected keeper card
+  panel(c,30,628,292,76,'#fff6dc','#b83a2e',3);
+  person(c,66,696,56,{...KEEPERS[0],pose:'point'});
+  txt(c,'SELECTED · Lina 18 HP',104,652,18,'#b83a2e');
+  txt(c,'MOVE 4 · RANGE 2 · HIT 85%',104,676,15,'#40260e');
+  txt(c,quote,104,697,14,'#8a3a12');
+  // three priced action buttons (same prices as the decision panel)
+  const btns=[['1 SMOKE + CLOSE',`bank ${bank} secured ✓`,'#2e6b3a'],
+    ['2 OPEN 1 FRAME','+12 honey · risk 13%','#8a5a10'],
+    ['3 OPEN 3 FRAMES','+36 honey · risk 39%','#b83a2e']];
+  btns.forEach((b,i)=>{const x=332+i*198;
+    panel(c,x,628,190,76,'#fff6dc',b[2],4);
+    txt(c,b[0],x+95,660,17,b[2],'center');
+    txt(c,b[1],x+95,688,15,'#40260e','center');});
+  // turn order + event log
+  panel(c,928,628,322,76,'#2c1e0e','#f6b73c',2);
+  txt(c,'TURN Lina→Mateo→June→Rosa→Theo→Mina',942,650,14,'#ffd98a');
+  txt(c,log1,942,674,15,'#fff3d0');
+  txt(c,log2,942,697,15,'#ffb26b');}
+// Winding dirt path + flower drifts so no tile reads empty.
+function pathFlowers(c){
+  c.strokeStyle='rgba(214,178,110,.85)';c.lineWidth=26;c.lineCap='round';
+  c.beginPath();c.moveTo(20,602);c.quadraticCurveTo(300,566,520,592);
+  c.quadraticCurveTo(700,612,862,584);c.stroke();
+  c.strokeStyle='rgba(150,110,55,.5)';c.lineWidth=3;c.setLineDash([14,18]);
+  c.beginPath();c.moveTo(20,602);c.quadraticCurveTo(300,566,520,592);
+  c.quadraticCurveTo(700,612,862,584);c.stroke();c.setLineDash([]);
+  const r=rng(57);
+  for(let i=0;i<70;i++){const fx=36+r()*812,fy=432+r()*168;
+    c.fillStyle=['#fff3d0','#f2a7c3','#ffd98a','#e8890c'][i%4];
+    c.beginPath();c.arc(fx,fy,3.6,0,7);c.fill();
+    c.fillStyle='#b83a2e';c.beginPath();c.arc(fx,fy,1.6,0,7);c.fill();}
+}
+
 function frame0(c,st){
   const p=PRESETS[0];world(c);
   topStrip(c,p,'OPEN 3 FRAMES · ORCHARD APIARY');
   headline(c,'OPEN 3: +36 HONEY, 39% LOSE THE QUEEN',
     'three frames open · SMOKE + CLOSE NOW: 72 + 18 = 90 SECURED · open: 72 + 36 = 108 at risk',56);
-  sunflower(c,24,716,132);sunflower(c,868,716,148);
-  plate(c,'Apple Row',150,404,'#fff6dc','#40260e',15);
-  plate(c,'Sunflower Wall',442,404,'#fff6dc','#40260e',15);
-  plate(c,'Stone Well',724,404,'#fff6dc','#40260e',15);
-  tiles(c,28,428,6,3,138,92);
-  hive(c,318,590,104,'#f0e2c4','#2e7d6b');plate(c,'Hive-2 Poppy',370,472,'#fff6dc','#40260e',15);
-  hive(c,588,618,112,'#f6e8c8','#b83a2e');
-  keeperAt(c,1,97,512,104);keeperAt(c,5,649,512,102);
-  critter(c,787,508,82,'crow');foePlate(c,3,787,508);
-  wasp(c,511,596,92,true);plate(c,'Vex 16 HP',540,612,'#5b2a1a','#ffe9c9',15);
-  keeperAt(c,3,110,700,138);keeperAt(c,2,435,700,142);
-  wasp(c,580,688,82);foePlate(c,2,580,688);
-  bear(c,742,700,158);foePlate(c,0,742,700);
-  // hero moment: Lina, 238px, holding the dripping third frame
-  person(c,245,712,238,{...KEEPERS[0],pose:'frame'});
-  honeyFrame(c,312,492,124,98);
-  plate(c,'Lina 18 HP',245,714,'#b83a2e','#fff3d0',16);
-  bees(c,340,470,190,11);
-  wasp(c,452,318,72,true);plate(c,'Queen Mia',452,342,'#f6c453','#40260e',16);
+  sunflower(c,24,612,118);sunflower(c,868,612,132);
+  tiles(c,28,424,6,3,138,62);
+  pathFlowers(c);
+  // props filling tiles: orchard ladder (Theo), apiary gate (Mina), stone well
+  c.strokeStyle='#8a5a20';c.lineWidth=6;c.lineCap='round';
+  c.beginPath();c.moveTo(282,484);c.lineTo(306,404);c.moveTo(318,484);c.lineTo(342,404);c.stroke();
+  c.lineWidth=5;for(let i=0;i<4;i++){c.beginPath();c.moveTo(289+i*6,462-i*20);c.lineTo(325+i*6,462-i*20);c.stroke();}
+  c.lineWidth=7;c.beginPath();c.moveTo(322,484);c.lineTo(322,416);c.moveTo(424,484);c.lineTo(424,416);
+  c.moveTo(314,424);c.lineTo(432,424);c.stroke();
+  c.fillStyle='#9a958c';rr(c,700,456,52,28,6);c.fill();c.strokeStyle='#5d574e';c.lineWidth=2.5;rr(c,700,456,52,28,6);c.stroke();
+  c.strokeStyle='#8a5a20';c.lineWidth=5;c.beginPath();c.moveTo(704,456);c.lineTo(704,428);c.moveTo(748,456);c.lineTo(748,428);c.stroke();
+  c.fillStyle='#b83a2e';c.beginPath();c.moveTo(694,430);c.lineTo(726,412);c.lineTo(758,430);c.closePath();c.fill();
+  hive(c,468,484,86,'#f0e2c4','#2e7d6b');
+  hive(c,606,546,86,'#f6e8c8','#b83a2e');
+  // every keeper and foe on the map (Theo, Fox, Badger included)
+  person(c,97,482,84,{...KEEPERS[1],pose:'point'});
+  person(c,395,482,84,{...KEEPERS[5],pose:'point'});
+  critter(c,680,482,68,'crow');
+  critter(c,812,540,54,'badger');
+  wasp(c,455,544,76,true);
+  critter(c,649,594,62,'fox');
+  wasp(c,511,594,64);
+  person(c,97,594,110,{...KEEPERS[3],pose:'point'});
+  person(c,400,594,104,{...KEEPERS[2],pose:'point'});
+  bear(c,742,594,132);
+  person(c,787,482,84,{...KEEPERS[4],pose:'point'}); // Theo, top-right tile
+  // hero moment: Lina, 200px foreground, holding the dripping third frame
+  person(c,205,612,200,{...KEEPERS[0],pose:'frame'});
+  honeyFrame(c,272,440,108,84);
+  bees(c,320,420,170,11);
+  wasp(c,452,318,72,true);
   speech(c,500,196,330,'“Three frames, then we smoke —','the queen stays with us.”');
+  // all name plates last, clear of roofs and heads
+  plate(c,'Apple Row',150,404,'#fff6dc','#40260e',15);
+  plate(c,'Apiary Gate',373,378,'#fff6dc','#40260e',15);
+  plate(c,'Stone Well',760,378,'#fff6dc','#40260e',15);
+  plate(c,'Hive-2 Poppy',511,390,'#fff6dc','#40260e',15);
+  plate(c,'Hive-3 Thyme',649,452,'#fff6dc','#40260e',15);
+  plate(c,'Queen Mia',452,342,'#f6c453','#40260e',16);
+  plate(c,'Mateo',97,498,'#fff6dc','#40260e',16);
+  plate(c,'Theo 11 HP',787,498,'#fff6dc','#40260e',15);
+  plate(c,'Mina',395,492,'#fff6dc','#40260e',16);
+  plate(c,'Crow 8 HP',680,424,'#5b2a1a','#ffe9c9',15);
+  plate(c,'Vex 16 HP',455,560,'#5b2a1a','#ffe9c9',15);
+  plate(c,'Badger 13 HP',800,556,'#5b2a1a','#ffe9c9',15);
+  plate(c,'Rosa',97,610,'#fff6dc','#40260e',16);
+  plate(c,'Lina 18 HP',205,612,'#b83a2e','#fff3d0',16);
+  plate(c,'June',400,610,'#fff6dc','#40260e',16);
+  plate(c,'Hornet 9 HP',511,610,'#5b2a1a','#ffe9c9',15);
+  plate(c,'Fox 11 HP',630,610,'#5b2a1a','#ffe9c9',15);
+  plate(c,'Bruno 24 HP',758,610,'#5b2a1a','#ffe9c9',15);
   if(st&&st.selected!=null){const kp=(st.kpos&&st.kpos[st.selected])||
-      [[208,712],[97,512],[373,512],[511,512],[649,512],[787,512]][st.selected];
+      [[205,612],[97,482],[400,594],[97,594],[787,482],[395,482]][st.selected];
     c.strokeStyle='#ffffff';c.lineWidth=5;
     c.beginPath();c.ellipse(kp[0],kp[1]+4,54,15,0,0,7);c.stroke();
     c.strokeStyle='#b83a2e';c.lineWidth=2.5;
     c.beginPath();c.ellipse(kp[0],kp[1]+4,62,18,0,0,7);c.stroke();}
   // decision panel
-  panel(c,892,172,370,254,'#fff6dc','#b83a2e',4);
-  txt(c,'THE PRICED DECISION — TURN 7',910,204,20,'#b83a2e');
-  txt(c,'1  SMOKE + CLOSE',910,240,20,'#2e6b3a');
-  txt(c,'72 + 18 = 90 secured · queen safe',934,266,18,'#40260e');
-  txt(c,'2  OPEN 1 FRAME',910,302,20,'#8a5a10');
-  txt(c,'72 + 12 = 84 purse · 13% queen risk',934,328,18,'#40260e');
-  txt(c,'3  OPEN 3 FRAMES',910,364,20,'#b83a2e');
-  txt(c,'72 + 36 = 108 purse',934,390,18,'#40260e');
-  txt(c,'3 × 13% = 39% queen leaves',934,414,18,'#b83a2e');
-  // intent + clock + audit
-  panel(c,892,440,370,268,'#3d2c14','#f6b73c',3);
-  txt(c,'INTENTS · CLOCK 2 TURNS',910,472,20,'#ffd98a');
-  txt(c,'Bruno Bear reaches Hive-3 Thyme',910,502,18,'#fff3d0');
-  txt(c,'in 2 turns → smash, lose 42 honey',910,526,18,'#ffb26b');
-  txt(c,'unless Lina smokes it first.',910,550,18,'#fff3d0');
-  txt(c,'Wasp Queen Vex stings June for 7.',910,582,18,'#fff3d0');
-  txt(c,'Theo ladders · Fox + Badger circle',910,610,17,'#fff3d0');
-  txt(c,'AUDIT 72×20 + 9×120 + 2×300',910,648,18,'#ffd98a');
-  txt(c,'= 1,440 + 1,080 + 600 = 3,120 ✓',910,676,18,'#ffd98a');
+  panel(c,892,172,370,262,'#fff6dc','#b83a2e',4);
+  txt(c,'THE PRICED DECISION — TURN 7',910,200,20,'#b83a2e');
+  txt(c,'1  SMOKE + CLOSE',910,232,20,'#2e6b3a');
+  txt(c,'72 + 18 = 90 secured · queen safe',934,256,18,'#40260e');
+  txt(c,'2  OPEN 1 FRAME',910,290,20,'#8a5a10');
+  txt(c,'72 + 12 = 84 purse · 13% queen risk',934,314,18,'#40260e');
+  txt(c,'3  OPEN 3 FRAMES',910,348,20,'#b83a2e');
+  txt(c,'72 + 36 = 108 purse',934,372,18,'#40260e');
+  txt(c,'3 × 13% = 39% queen leaves',934,394,18,'#b83a2e');
+  txt(c,'AUDIT 72×20+9×120+2×300 = 3,120 ✓',910,422,17,'#8a5a10');
+  // intent + clock
+  panel(c,892,442,370,168,'#3d2c14','#f6b73c',3);
+  txt(c,'INTENTS · CLOCK 2 TURNS',910,470,20,'#ffd98a');
+  txt(c,'Bruno Bear reaches Hive-3 Thyme',910,496,18,'#fff3d0');
+  txt(c,'in 2 turns → smash, lose 42 honey',910,518,18,'#ffb26b');
+  txt(c,'unless Lina smokes it first.',910,540,18,'#fff3d0');
+  txt(c,'Wasp Queen Vex stings June for 7.',910,564,18,'#fff3d0');
+  txt(c,'June Bee Brush · Mateo Honey Frame',910,590,17,'#fff3d0');
+  hud(c,90,'Smoke Veil — “Queen stays.”',
+    '▸ Theo crossed Clover Path · Ladder Bay','▸ Mina Queen Cage · Poppy Patch');
   footer(c,st&&st.msg?st.msg:'Lina holds the third frame — +36 honey, but 39% the queen leaves. Smoke banks 90.',
-    'ONE RULE: each frame +12 honey, +13% queen risk · smoke + close banks purse +18 · click keeper/tile/foe · keys 1/2/3 · B smoke · Space end turn');}
+    'ONE RULE: each frame +12 honey, +13% queen risk · smoke banks purse +18 · Bee Lane · keys 1/2/3 · B · Space');}
 
 function frame1(c,st){
   const p=PRESETS[1];world(c,6);
@@ -155,6 +225,14 @@ function frame1(c,st){
   tiles(c,28,238,6,3,204,118,['','','','','','',
     '','APIARY GATE','','','','',
     '','LADDER BAY','','','','']);
+  {const r=rng(71); // flower drifts + dirt path so no big tile reads empty
+   c.strokeStyle='rgba(214,178,110,.8)';c.lineWidth=24;c.lineCap='round';
+   c.beginPath();c.moveTo(16,578);c.quadraticCurveTo(420,540,820,572);
+   c.quadraticCurveTo(1050,590,1264,560);c.stroke();
+   for(let i=0;i<110;i++){const fx=36+r()*1208,fy=248+r()*338;
+     c.fillStyle=['#fff3d0','#f2a7c3','#ffd98a','#e8890c'][i%4];
+     c.beginPath();c.arc(fx,fy,3.8,0,7);c.fill();
+     c.fillStyle='#b83a2e';c.beginPath();c.arc(fx,fy,1.7,0,7);c.fill();}}
   hive(c,76,470,112,'#f0e2c4','#2e7d6b');plate(c,'Hive-1 Clover',132,492);
   hive(c,484,470,112,'#f6e8c8','#b83a2e');plate(c,'Hive-2 Poppy',540,492);
   hive(c,892,470,112,'#f0e2c4','#7a4a9e');plate(c,'Hive-3 Thyme',900,492);
@@ -166,7 +244,7 @@ function frame1(c,st){
   critter(c,132,584,86,'badger');foePlate(c,5,132,584);
   critter(c,540,584,88,'fox');foePlate(c,4,540,584);
   wasp(c,744,592,76);foePlate(c,2,744,592);
-  bear(c,1050,598,168);foePlate(c,0,1050,598);
+  bear(c,1050,592,162);foePlate(c,0,1050,592);
   // props on the two empty tiles: apiary gate + orchard ladder
   c.strokeStyle='#8a5a20';c.lineWidth=8;c.lineCap='round';
   c.beginPath();c.moveTo(300,470);c.lineTo(300,392);c.moveTo(392,470);c.lineTo(392,392);
@@ -174,12 +252,9 @@ function frame1(c,st){
   c.lineWidth=6;c.beginPath();c.moveTo(306,588);c.lineTo(348,492);c.moveTo(366,588);c.lineTo(408,492);c.stroke();
   c.lineWidth=5;for(let i=0;i<4;i++){c.beginPath();c.moveTo(316+i*10,564-i*24);c.lineTo(376+i*10,564-i*24);c.stroke();}
   speech(c,470,164,340,'“Hive-3 is heavy, Lina —','smoke it or open it?”');
-  const cards=[['1 · SMOKE + CLOSE','96 + 18 = 114 secured','#2e6b3a'],
-    ['2 · OPEN 1 FRAME','96 + 12 = 108 · 13% risk','#8a5a10'],
-    ['3 · OPEN 3 FRAMES','96 + 36 = 132 · 39% risk','#b83a2e']];
-  cards.forEach((k,i)=>{const x=28+i*418;panel(c,x,622,394,86,'#fff6dc',k[2],4);
-    txt(c,k[0],x+197,656,21,k[2],'center');txt(c,k[1],x+197,688,19,'#40260e','center');});
-  footer(c,'Turn order: Lina → Mateo → June → Rosa → Theo → Mina → Bruno in 2 turns. Audit 96×20 + 11×120 + 3×300 = 4,140 ✓',
+  hud(c,114,'Smoke Veil — “Hive-3 is heavy.”',
+    '▸ Theo set the Ladder Bay','▸ Bruno circled Hive-3 · clock 2');
+  footer(c,'Audit 96×20 + 11×120 + 3×300 = 4,140 ✓ · Bruno reaches Hive-3 in 2 turns unless Lina smokes it.',
     'Click a keeper, then a tile to move or a foe to strike · 1/2/3 choose the price · B smoke · Space end turn · R restart');}
 
 function frame2(c,st){
@@ -187,38 +262,50 @@ function frame2(c,st){
   topStrip(c,p,'ONE TURN TO THE SMASH · ORCHARD APIARY');
   headline(c,'BRUNO IS 1 TURN FROM HIVE-3 — SMOKE OR LOSE 42',
     'smoke now: 132 + 18 = 150 secured   ·   wait: Bruno smashes Hive-3, −42 honey',46);
-  plate(c,'Apple Row',150,404,'#fff6dc','#40260e',15);
-  tiles(c,28,428,6,3,138,92);
-  hive(c,520,636,142,'#f6e8c8','#b83a2e');plate(c,'Hive-3 · 42 inside',560,660,'#b83a2e','#fff3d0',16);
-  keeperAt(c,1,97,512,104);keeperAt(c,3,373,512,102);keeperAt(c,5,455,512,102);
-  keeperAt(c,2,435,700,132);
-  wasp(c,511,596,88,true);plate(c,'Vex 16 HP',540,612,'#5b2a1a','#ffe9c9',15);
-  critter(c,97,686,76,'badger');foePlate(c,5,97,686);
-  // Lina smoking, big, left of the hive
-  person(c,238,714,252,{...KEEPERS[0],pose:'smoke'});
-  plate(c,'Lina · Smoke Veil',238,716,'#b83a2e','#fff3d0',16);
-  c.fillStyle='#8a5a20';rr(c,330,560,54,64,10);c.fill();
-  c.fillStyle='#5d3719';c.beginPath();c.moveTo(330,560);c.lineTo(357,528);c.lineTo(384,560);c.closePath();c.fill();
+  tiles(c,28,424,6,3,138,62);
+  pathFlowers(c);
+  hive(c,500,610,110,'#f6e8c8','#b83a2e');
+  person(c,97,482,84,{...KEEPERS[1],pose:'point'});
+  person(c,373,482,84,{...KEEPERS[3],pose:'point'});
+  person(c,455,482,84,{...KEEPERS[5],pose:'point'});
+  critter(c,90,594,62,'badger');
+  person(c,400,594,104,{...KEEPERS[2],pose:'point'});
+  wasp(c,640,500,72,true);
+  // Lina smoking, big foreground, left of the hive
+  person(c,205,612,200,{...KEEPERS[0],pose:'smoke'});
+  c.fillStyle='#8a5a20';rr(c,292,522,48,56,10);c.fill();
+  c.fillStyle='#5d3719';c.beginPath();c.moveTo(292,522);c.lineTo(316,494);c.lineTo(340,522);c.closePath();c.fill();
   const r=rng(31);for(let i=0;i<9;i++){c.fillStyle=`rgba(255,252,240,${.75-i*.06})`;
-    c.beginPath();c.arc(402+i*24,516-i*13+(r()-.5)*16,16+i*4,0,7);c.fill();}
-  txt(c,'SMOKE!',560,440,30,'#5b3418','center',800);
+    c.beginPath();c.arc(362+i*20,492-i*11+(r()-.5)*14,15+i*4,0,7);c.fill();}
+  txt(c,'SMOKE!',470,438,30,'#5b3418','center',800);
   speech(c,120,196,340,'“Smoke first, Bruno —','this hive is not your lunch.”');
   // Bruno huge, paw raised, right side
-  bear(c,725,700,300);foePlate(c,0,725,700);
+  bear(c,735,612,205);
+  sunflower(c,24,612,118);
+  plate(c,'Apple Row',150,404,'#fff6dc','#40260e',15);
+  plate(c,'Mateo',97,498,'#fff6dc','#40260e',16);
+  plate(c,'Rosa',373,498,'#fff6dc','#40260e',16);
+  plate(c,'Mina',455,498,'#fff6dc','#40260e',16);
+  plate(c,'Vex 16 HP',640,516,'#5b2a1a','#ffe9c9',15);
+  plate(c,'Badger 13 HP',80,610,'#5b2a1a','#ffe9c9',14);
+  plate(c,'Lina · Smoke Veil',215,612,'#b83a2e','#fff3d0',16);
+  plate(c,'June',400,610,'#fff6dc','#40260e',16);
+  plate(c,'Hive-3 · 42 inside',555,600,'#b83a2e','#fff3d0',16);
+  plate(c,'Bruno 24 HP',735,610,'#5b2a1a','#ffe9c9',15);
   c.fillStyle='#b83a2e';c.beginPath();c.arc(1146,300,66,0,7);c.fill();
   c.strokeStyle='#fff3d0';c.lineWidth=6;c.stroke();
   txt(c,'1',1146,318,54,'#ffffff','center',800);
   txt(c,'TURN',1146,348,22,'#ffffff','center',800);
-  panel(c,892,428,370,150,'#3d2c14','#f6b73c',3);
-  txt(c,'INTENT — CLOCK 1 TURN',910,460,20,'#ffd98a');
-  txt(c,'Bruno Bear smashes Hive-3 Thyme',910,490,18,'#fff3d0');
-  txt(c,'next turn → lose 42 honey.',910,514,18,'#ffb26b');
-  txt(c,'Wasp Queen Vex stings June for 7.',910,546,18,'#fff3d0');
-  panel(c,892,592,370,116,'#fff6dc','#2e6b3a',4);
-  txt(c,'SMOKE NOW (B)',910,626,21,'#2e6b3a');
-  txt(c,'132 + 18 = 150 secured',910,654,19,'#40260e');
-  txt(c,'AUDIT 132×20+13×120+3×300=5,100 ✓',910,684,17,'#40260e');
-  sunflower(c,24,716,128);
+  panel(c,892,428,370,112,'#3d2c14','#f6b73c',3);
+  txt(c,'INTENT — CLOCK 1 TURN',910,454,20,'#ffd98a');
+  txt(c,'Bruno Bear smashes Hive-3 Thyme',910,478,18,'#fff3d0');
+  txt(c,'next turn → lose 42 honey.',910,500,18,'#ffb26b');
+  txt(c,'Wasp Queen Vex stings June for 7.',910,524,18,'#fff3d0');
+  panel(c,892,548,370,62,'#fff6dc','#2e6b3a',4);
+  txt(c,'SMOKE NOW (B) · 132 + 18 = 150 secured',910,576,18,'#2e6b3a');
+  txt(c,'AUDIT 132×20+13×120+3×300 = 5,100 ✓',910,600,16,'#40260e');
+  hud(c,150,'Smoke Veil — “Not your lunch.”',
+    '▸ Lina lit the Smoke Veil','▸ Bruno raised his paw · clock 1');
   footer(c,'The priced choice at the cliff edge: bank 150 now, or gamble the 42 inside Hive-3 against Bruno’s paw.',
     'ONE RULE: each frame +12 honey, +13% queen risk · smoke + close banks purse +18 · B smoke · Space end turn');}
 

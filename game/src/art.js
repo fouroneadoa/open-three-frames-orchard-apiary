@@ -4,8 +4,11 @@ export function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0
 export function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
 export function txt(c,s,x,y,size,color,align='left',weight=700,font='Georgia,serif'){
   c.fillStyle=color;c.font=`${weight} ${size}px ${font}`;c.textAlign=align;c.textBaseline='alphabetic';c.fillText(s,x,y);}
-export function shadow(c,x,y,w){c.fillStyle='rgba(74,44,18,.30)';c.beginPath();
-  c.ellipse(x+w*.34,y+4,w*.72,w*.16,-.08,0,7);c.fill();}
+export function shadow(c,x,y,w){ // sun low at left: every shadow stretches right
+  c.fillStyle='rgba(64,38,14,.42)';c.beginPath();
+  c.ellipse(x+w*.55,y+5,w*.95,w*.17,-.10,0,7);c.fill();
+  c.fillStyle='rgba(64,38,14,.30)';c.beginPath();
+  c.ellipse(x+w*1.05,y+3,w*.55,w*.11,-.14,0,7);c.fill();}
 export function grain(c,x,y,w,h,n,seed,alpha=.10){
   const r=rng(seed);c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
   for(let i=0;i<n;i++){const gx=x+r()*w,gy=y+r()*h,l=3+r()*9;
@@ -128,6 +131,7 @@ export function tree(c,x,y,h,seed=3,apples=true){
     c.beginPath();c.arc(x+Math.cos(a)*d,y-h*.72+Math.sin(a)*d*.62,Math.max(3,h*.028),0,7);c.fill();}}
 }
 export function sunflower(c,x,y,h){
+  shadow(c,x,y,h*.30);
   c.strokeStyle='#4c7a34';c.lineWidth=Math.max(3,h*.035);c.lineCap='round';
   c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+h*.08,y-h*.5,x,y-h);c.stroke();
   c.fillStyle='#5d8f3e';
